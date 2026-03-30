@@ -20,9 +20,11 @@ extension StructuredText {
         ForEach(runs.indices, id: \.self) { index in
           let run = runs[index]
 
-          UnorderedListItem(
-            intent: run.intent,
-            content: content[run.range]
+          BlockLayoutView(
+            UnorderedListItem(
+              intent: run.intent,
+              content: content[run.range]
+            )
           )
         }
       }

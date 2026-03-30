@@ -21,7 +21,7 @@ extension TextFragment {
     var text: Text
 
     @ObservationIgnored private let content: Content
-    @ObservationIgnored private let cache: NSCache<KeyBox<[AttachmentKey: CGSize]>, Box<Text>>
+    @ObservationIgnored private let cache: NSCache<KeyBox<[AttachmentKey: HashableAttachmentSize]>, Box<Text>>
 
     init(_ content: Content, environment: TextEnvironmentValues) {
       let attachmentSizes = content.attachmentSizes(for: .unspecified, in: environment)
@@ -35,12 +35,12 @@ extension TextFragment {
       self.cache = NSCache()
       self.cache.countLimit = 10
 
-      self.cache.setObject(Box(self.text), forKey: KeyBox(attachmentSizes))
+      self.cache.setObject(Box(self.text), forKey: KeyBox(attachmentSizes.cacheKey))
     }
 
     func sizeChanged(_ size: CGSize, environment: TextEnvironmentValues) {
       let attachmentSizes = content.attachmentSizes(for: .init(size), in: environment)
-      let cacheKey = KeyBox(attachmentSizes)
+      let cacheKey = KeyBox(attachmentSizes.cacheKey)
 
       if let text = cache.object(forKey: cacheKey) {
         self.text = text.wrappedValue
@@ -133,4 +133,20 @@ extension AttributedStringProtocol {
 private struct AttachmentKey: Hashable {
   let attachment: AnyAttachment
   let font: Font?
+}
+
+private struct HashableAttachmentSize: Hashable {
+  let width: CGFloat
+  let height: CGFloat
+
+  init(_ size: CGSize) {
+    self.width = size.width
+    self.height = size.height
+  }
+}
+
+private extension Dictionary where Key == AttachmentKey, Value == CGSize {
+  var cacheKey: [AttachmentKey: HashableAttachmentSize] {
+    mapValues(HashableAttachmentSize.init)
+  }
 }

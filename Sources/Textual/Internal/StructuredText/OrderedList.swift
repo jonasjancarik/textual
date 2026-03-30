@@ -28,10 +28,12 @@ extension StructuredText {
         ForEach(runs.indices, id: \.self) { index in
           let run = runs[index]
 
-          OrderedListItem(
-            intent: run.intent,
-            content: content[run.range],
-            markerWidth: markerWidth
+          BlockLayoutView(
+            OrderedListItem(
+              intent: run.intent,
+              content: content[run.range],
+              markerWidth: markerWidth
+            )
           )
         }
       }

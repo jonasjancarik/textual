@@ -20,12 +20,8 @@ extension StructuredText {
     }
 
     var body: some View {
-      Group(subviews: content) { children in
-        BlockVStackLayout(textAlignment: textAlignment) {
-          ForEach(children) {
-            BlockLayoutView($0)
-          }
-        }
+      BlockVStackLayout(textAlignment: textAlignment) {
+        content
       }
     }
   }

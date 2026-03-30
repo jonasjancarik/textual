@@ -16,7 +16,9 @@ extension StructuredText {
       BlockVStack {
         ForEach(runs.indices, id: \.self) { index in
           let run = runs[index]
-          Block(intent: run.intent, content: content[run.range])
+          BlockLayoutView(
+            Block(intent: run.intent, content: content[run.range])
+          )
         }
       }
     }
